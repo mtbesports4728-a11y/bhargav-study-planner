@@ -1,5 +1,5 @@
 
-name: Build Android APK
+name: Build Plans Android APK
 
 on:
   workflow_dispatch:
@@ -15,51 +15,78 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Download project files
       - name: Check out project
         uses: actions/checkout@v4
 
+      # 2. Set up Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # 3. Set up Java
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
+      # 4. Set up Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
 
+      # 5. Install Android SDK packages
       - name: Install Android SDK packages
         run: |
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
+      # 6. Accept Android SDK licenses
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses || true
 
+      # 7. Install project dependencies
       - name: Install JavaScript dependencies
         run: npm install
 
+      # 8. Install Capacitor Assets generator
+      - name: Install Capacitor Assets
+        run: npm install --no-save @capacitor/assets
+
+      # 9. Generate Android project
       - name: Generate Android project
         run: npx cap add android
 
+      # 10. Prepare Plans logo
+      - name: Prepare Plans app logo
+        run: |
+          mkdir -p assets
+          cp plans_app_icon.png assets/icon.png
+
+      # 11. Generate Android launcher icons
+      - name: Generate Android app icons
+        run: |
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#ffffff'
+
+      # 12. Synchronize Capacitor project
       - name: Copy planner into Android project
         run: npx cap sync android
 
+      # 13. Build APK
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      # 14. Upload APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: bhargav-study-planner-debug-apk
+          name: plans-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
