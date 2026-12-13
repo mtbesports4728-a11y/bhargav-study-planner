@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Bhargav | Weekly Study Planner</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#edf3fb;--muted:#9aabc1;--blue:#60a5fa;--green:#34d399;--purple:#a78bfa;--orange:#fbbf24;--line:#26364c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2d 55%,#0b1220);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:18px 14px 42px}.hero{padding:22px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#172a45,#132035);box-shadow:0 12px 35px #0004}
+.kicker{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:27px;line-height:1.15;margin:8px 0}.hero p{margin:6px 0;color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.pill{background:#0b1728;border:1px solid #2b405b;border-radius:99px;padding:7px 11px;font-size:12px;color:#dce8f7}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.rule b{display:block;font-size:17px}.rule span{color:var(--muted);font-size:11px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 12px}.daybtn{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--muted);padding:10px 2px;font-weight:700;cursor:pointer}.daybtn.active{background:#1d3a5e;border-color:var(--blue);color:white}.daybtn small{display:block;font-size:10px;font-weight:500;margin-top:3px}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 2px}.summary h2{font-size:21px;margin:0}.summary p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.progress{height:7px;background:#26364c;border-radius:9px;overflow:hidden;margin:10px 0 16px}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .2s}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0}.sectionlabel{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800;margin:4px 2px 8px}
+.item{display:grid;grid-template-columns:82px 1fr 26px;gap:10px;padding:11px 2px;border-bottom:1px solid #223147;align-items:start}.item:last-child{border-bottom:0}.time{font-variant-numeric:tabular-nums;color:#b9c9dd;font-weight:700;font-size:12px}.name{font-weight:650}.detail{color:var(--muted);font-size:12px;margin-top:3px}.tag{display:inline-block;margin-top:5px;font-size:10px;padding:3px 7px;border-radius:99px;background:#20344e;color:#bcd8fa}
+.item input{appearance:none;width:21px;height:21px;border:1.5px solid #52677f;border-radius:7px;margin:0;cursor:pointer}.item input:checked{background:var(--green);border-color:var(--green)}.item input:checked:after{content:"✓";display:block;color:#06251b;text-align:center;font-weight:900;line-height:19px}.item.done .name{text-decoration:line-through;color:#8fa2b9}
+.note{color:var(--muted);font-size:12px;margin:12px 2px}.footer{color:var(--muted);font-size:11px;text-align:center;margin:24px 0 5px}
+button{font:inherit}.reset{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer}
+@media(max-width:520px){.wrap{padding:12px 10px 30px}.hero h1{font-size:23px}.rules{gap:6px}.rule{padding:9px}.rule b{font-size:15px}.days{gap:4px}.daybtn{font-size:12px;padding:9px 0}.item{grid-template-columns:74px 1fr 24px;gap:7px}.time{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">Personal weekly planner</div>
+    <h1>Bhargav's AI + Software Engineer Plan</h1>
+    <p>VIT-AP Integrated M.Tech CSE · Monday–Sunday</p>
+    <div class="pills"><span class="pill">Target: 1 Aug 2028</span><span class="pill">7 hours sleep</span><span class="pill">College timetable respected</span></div>
+  </header>
+  <section class="rules">
+    <div class="rule"><b>11 PM – 6 AM</b><span>Sleep · 7 hours</span></div>
+    <div class="rule"><b>12:50 – 2 PM</b><span>Lunch + rest</span></div>
+    <div class="rule"><b>7 days</b><span>Weekend included · Sunday lighter</span></div>
+  </section>
+  <nav class="days" id="days"></nav>
+  <div class="summary">
+    <div><h2 id="dayTitle">Monday</h2><p id="daySub"></p></div>
+    <button class="reset" id="resetDay">Reset day</button>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="schedule"></div>
+  <p class="note">Important: College class times are transcribed from your screenshots. Study blocks are proposed. Commute time is a placeholder—adjust it to your actual travel. Keep lunch 12:50–2:00 PM protected.</p>
+  <div class="footer">Your progress is saved on this device in this browser. Use the day tabs to switch days.</div>
+</div>
+<script>
+const data = {
+Monday:{sub:"College: 8:00 AM–5:50 PM",items:[
+["6:00–6:15 AM","Wake up, wash and get ready","Routine","routine"],
+["6:15–7:00 AM","DSA / LeetCode practice","Career preparation","dsa"],
+["7:00–7:50 AM","Breakfast, prepare and commute","Routine","routine"],
+["8:00–8:50 AM","Qualitative and Quantitative Skills Practice – II","College · STS2011","college"],
+["9:00–9:50 AM","Entrepreneurship","College · MGT1040","college"],
+["10:00–10:50 AM","Introduction to Computer Networks","College · SWE3001","college"],
+["11:00–11:50 AM","Computer Architecture","College · ECE2015","college"],
+["12:00–12:50 PM","Artificial Intelligence","College · CSE3002","college"],
+["12:50–2:00 PM","Lunch and rest","Protected break","break"],
+["2:00–3:40 PM","Introduction to Machine Learning","College · CSE3008","college"],
+["3:40–4:00 PM","Break","Rest","break"],
+["4:00–4:45 PM","AI/ML self-study","Learning","ai"],
+["5:00–5:50 PM","Computer Architecture","College · ECE2015","college"],
+["5:50–6:45 PM","Commute / refresh / snack","Recovery","break"],
+["6:45–7:45 PM","AI/ML learning and practice","Learning","ai"],
+["7:45–8:15 PM","Dinner","Break","break"],
+["8:15–9:15 PM","Software Engineering fundamentals","Learning","software"],
+["9:15–10:30 PM","College work, light review or relax","Flexible","review"],
+["10:30–11:00 PM","Get ready for bed","Routine","routine"],
+["11:00 PM–6:00 AM","Sleep","7 hours","sleep"]
+]},
+Tuesday:{sub:"College: 9:00 AM–5:50 PM",items:[
+["6:00–6:15 AM","Wake up and get ready","Routine","routine"],
+["6:15–7:15 AM","DSA / LeetCode practice","Career preparation","dsa"],
+["7:15–8:40 AM","Breakfast, prepare and commute","Routine","routine"],
+["9:00–9:50 AM","Artificial Intelligence","College · CSE3002","college"],
+["9:50–10:10 AM","Break","Rest","break"],
+["10:10–11:00 AM","Software Engineering study","Learning","software"],
+["11:00–11:45 AM","College assignments / revision","Academics","review"],
+["12:00–12:50 PM","Qualitative and Quantitative Skills Practice – II","College · STS2011","college"],
+["12:50–2:00 PM","Lunch and rest","Protected break","break"],
+["2:00–2:50 PM","Introduction to Machine Learning","College · CSE3008","college"],
+["2:50–3:15 PM","Break","Rest","break"],
+["3:15–4:15 PM","AI/ML self-study","Learning","ai"],
+["4:15–5:00 PM","Rest / college work","Flexible","review"],
+["5:00–5:50 PM","Database Systems","College · SWE2006","college"],
+["5:50–6:30 PM","Commute / refresh","Recovery","break"],
+["6:30–7:30 PM","Project development","Practical coding","project"],
+["7:30–8:00 PM","Dinner","Break","break"],
+["8:00–9:00 PM","DSA revision / problem review","Career preparation","dsa"],
+["9:00–10:30 PM","Personal time / college work","Flexible","review"],
+["10:30–11:00 PM","Get ready for bed","Routine","routine"],
+["11:00 PM–6:00 AM","Sleep","7 hours","sleep"]
+]},
+Wednesday:{sub:"College: 9:00 AM–7:10 PM",items:[
+["6:00–6:15 AM","Wake up and get ready","Routine","routine"],
+["6:15–7:00 AM","DSA / LeetCode practice","Career preparation","dsa"],
+["7:00–8:40 AM","Breakfast, prepare and commute","Routine","routine"],
+["9:00–9:50 AM","Qualitative and Quantitative Skills Practice – II","College · STS2011","college"],
+["10:00–10:50 AM","Computer Architecture","College · ECE2015","college"],
+["11:00–11:50 AM","Entrepreneurship","College · MGT1040","college"],
+["11:50 AM–12:50 PM","Break / college work","Flexible","break"],
+["12:50–2:00 PM","Lunch and rest","Protected break","break"],
+["2:00–2:40 PM","Software Engineering study","Learning","software"],
+["2:40–3:00 PM","Break","Rest","break"],
+["3:00–3:50 PM","Introduction to Machine Learning","College · CSE3008","college"],
+["3:50–4:10 PM","Break","Rest","break"],
+["4:10–5:10 PM","AI/ML practice","Learning","ai"],
+["5:10–5:40 PM","Rest / prepare for class","Break","break"],
+["5:40–7:10 PM","Artificial Intelligence","College · CSE3002","College block shown in weekly timetable","college"],
+["7:10–8:00 PM","Commute / refresh / dinner","Recovery","break"],
+["8:00–9:00 PM","Light revision","Keep it easy","review"],
+["9:00–10:30 PM","Personal time / college work","Flexible","review"],
+["10:30–11:00 PM","Get ready for bed","Routine","routine"],
+["11:00 PM–6:00 AM","Sleep","7 hours","sleep"]
+]},
+Thursday:{sub:"College: 9:00 AM–7:10 PM",items:[
+["6:00–6:15 AM","Wake up and get ready","Routine","routine"],
+["6:15–7:00 AM","DSA / LeetCode practice","Career preparation","dsa"],
+["7:00–8:40 AM","Breakfast, prepare and commute","Routine","routine"],
+["9:00–11:30 AM","Introduction to Computer Networks","College · SWE3001","college"],
+["11:30 AM–12:30 PM","Project development","Practical coding","project"],
+["12:30–12:50 PM","Rest","Break","break"],
+["12:50–2:00 PM","Lunch and rest","Protected break","break"],
+["2:00–2:45 PM","DSA practice / problem review","Career preparation","dsa"],
+["2:45–3:00 PM","Break","Rest","break"],
+["3:00–3:50 PM","Database Systems","College · SWE2006","college"],
+["3:50–4:10 PM","Break","Rest","break"],
+["4:10–5:10 PM","AI/ML practical learning","Learning","ai"],
+["5:10–5:40 PM","Rest / college work","Flexible","break"],
+["5:40–7:10 PM","Database Systems","College · SWE2006","college"],
+["7:10–8:00 PM","Commute / refresh / dinner","Recovery","break"],
+["8:00–9:00 PM","Light revision","Keep it easy","review"],
+["9:00–10:30 PM","Personal time / college work","Flexible","review"],
+["10:30–11:00 PM","Get ready for bed","Routine","routine"],
+["11:00 PM–6:00 AM","Sleep","7 hours","sleep"]
+]},
+Friday:{sub:"College: 8:00 AM–5:50 PM",items:[
+["6:00–6:15 AM","Wake up and get ready","Routine","routine"],
+["6:15–7:00 AM","DSA / LeetCode practice","Career preparation","dsa"],
+["7:00–7:50 AM","Breakfast, prepare and commute","Routine","routine"],
+["8:00–8:50 AM","Introduction to Computer Networks","College · SWE3001","college"],
+["8:50–9:40 AM","Break / prepare for next class","Rest","break"],
+["10:00–10:50 AM","Artificial Intelligence","College · CSE3002","college"],
+["11:00–11:50 AM","Computer Architecture","College · ECE2015","college"],
+["12:00–12:50 PM","Entrepreneurship","College · MGT1040","college"],
+["12:50–2:00 PM","Lunch and rest","Protected break","break"],
+["2:00–2:50 PM","Database Systems","College · SWE2006","college"],
+["2:50–3:15 PM","Break","Rest","break"],
+["3:15–4:15 PM","Project development","Practical coding","project"],
+["4:15–5:00 PM","Weekly revision","Review","review"],
+["5:00–5:50 PM","Introduction to Machine Learning","College · CSE3008","college"],
+["5:50–6:30 PM","Commute / refresh","Recovery","break"],
+["6:30–7:30 PM","Weekly DSA practice","Career preparation","dsa"],
+["7:30–8:00 PM","Dinner","Break","break"],
+["8:00–9:00 PM","Weekly progress review","Plan next week","review"],
+["9:00–10:30 PM","Personal time","Recovery","break"],
+["10:30–11:00 PM","Get ready for bed","Routine","routine"],
+["11:00 PM–6:00 AM","Sleep","7 hours","sleep"]
+]},
+Saturday:{sub:"Focused self-study day · No college classes shown",items:[
+["6:00–6:30 AM","Wake up and morning routine","Routine","routine"],
+["6:30–7:30 AM","DSA / LeetCode practice","Career preparation","dsa"],
+["7:30–8:30 AM","Breakfast and break","Recovery","break"],
+["8:30–10:30 AM","AI/ML learning","Deep learning session","ai"],
+["10:30–11:00 AM","Break / walk","Recovery","break"],
+["11:00 AM–12:30 PM","Software Engineering study","Core CS / development","software"],
+["12:30–12:50 PM","Rest","Break","break"],
+["12:50–2:00 PM","Lunch and rest","Protected break","break"],
+["2:00–4:00 PM","Project development","Build and test","project"],
+["4:00–4:30 PM","Break / exercise","Recovery","break"],
+["4:30–5:30 PM","DSA practice","Problem solving","dsa"],
+["5:30–7:00 PM","Free time / exercise","Recovery","break"],
+["7:00–8:00 PM","Dinner and personal time","Break","break"],
+["8:00–9:00 PM","AI/ML revision","Consolidation","ai"],
+["9:00–10:30 PM","Relax","Recovery","break"],
+["10:30–11:00 PM","Get ready for bed","Routine","routine"],
+["11:00 PM–6:00 AM","Sleep","7 hours","sleep"]
+]},
+Sunday:{sub:"Light revision + recovery day · No college classes shown",items:[
+["6:00–6:30 AM","Wake up and morning routine","Routine","routine"],
+["6:30–7:15 AM","Weekly DSA review","Review mistakes and patterns","dsa"],
+["7:15–8:30 AM","Breakfast and free time","Recovery","break"],
+["8:30–9:30 AM","AI/ML weekly revision","Review notes and code","ai"],
+["9:30–10:00 AM","Break / walk","Recovery","break"],
+["10:00–11:00 AM","College assignments and preparation","Academics","review"],
+["11:00 AM–12:30 PM","Personal time","Recovery","break"],
+["12:30–12:50 PM","Rest","Break","break"],
+["12:50–2:00 PM","Lunch and rest","Protected break","break"],
+["2:00–3:00 PM","Software Engineering revision","Review","software"],
+["3:00–5:30 PM","Free time / friends / exercise","Recovery","break"],
+["5:30–6:00 PM","Plan next week's priorities","Planning","review"],
+["6:00–8:00 PM","Personal time and dinner","Recovery","break"],
+["8:00–9:00 PM","Light reading / organize study space","Optional","review"],
+["9:00–10:30 PM","Relax","Recovery","break"],
+["10:30–11:00 PM","Get ready for bed","Routine","routine"],
+["11:00 PM–6:00 AM","Sleep","7 hours","sleep"]
+]}
+};
+const order=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const colors={college:"#64748b",dsa:"#60a5fa",ai:"#34d399",software:"#a78bfa",project:"#fbbf24",review:"#93c5fd",break:"#94a3b8",routine:"#94a3b8",sleep:"#34d399"};
+let current="Monday";
+const key="bhargav-planner-v1";
+let checks=JSON.parse(localStorage.getItem(key)||"{}");
+function render(){
+ document.getElementById("days").innerHTML=order.map(d=>`<button class="daybtn ${d===current?"active":""}" data-day="${d}">${d.slice(0,3)}<small>${(checks[d]||[]).length}/${data[d].items.length}</small></button>`).join("");
+ document.querySelectorAll(".daybtn").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.day;render()}));
+ const day=data[current];document.getElementById("dayTitle").textContent=current;document.getElementById("daySub").textContent=day.sub;
+ const done=checks[current]||[];document.getElementById("bar").style.width=(done.length/day.items.length*100)+"%";
+ let last="";
+ document.getElementById("schedule").innerHTML=day.items.map((it,i)=>{
+  const [time,name,detail,type]=it;const checked=done.includes(i);
+  return `<div class="item ${checked?"done":""}"><div class="time">${time}</div><div><div class="name">${name}</div><div class="detail">${detail}</div><span class="tag" style="color:${colors[type]};border:1px solid ${colors[type]}44">${type==="college"?"COLLEGE":type.toUpperCase()}</span></div><input type="checkbox" aria-label="Mark ${name} complete" data-index="${i}" ${checked?"checked":""}></div>`;
+ }).join("");
+ document.querySelectorAll("#schedule input").forEach(c=>c.addEventListener("change",e=>{
+  const i=Number(e.target.dataset.index);checks[current]=checks[current]||[];
+  if(e.target.checked&&!checks[current].includes(i))checks[current].push(i);
+  if(!e.target.checked)checks[current]=checks[current].filter(x=>x!==i);
+  localStorage.setItem(key,JSON.stringify(checks));render();
+ }));
+ document.getElementById("resetDay").onclick=()=>{checks[current]=[];localStorage.setItem(key,JSON.stringify(checks));render()};
+}
+render();
+</script>
+</body>
+</html>
